@@ -1,0 +1,484 @@
+{
+  "name": "PodRunner",
+  "displayName": "PodRunner",
+  "description": "Unofficial RunPod client for VSCode. Manage GPU pods and volumes, upload workspaces, execute files remotely and more, without leaving your IDE.",
+  "version": "0.1.0",
+  "publisher": "VinceAjello",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vinceajello/podrunner"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/vinceajello/podrunner/blob/main/README.md",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "icon": "resources/icon.png",
+  "categories": [
+    "Other",
+    "Machine Learning",
+    "Visualization"
+  ],
+  "keywords": [
+    "runpod",
+    "gpu",
+    "docker",
+    "cloud",
+    "ssh",
+    "ml",
+    "ai"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "runpod",
+          "title": "PodRunner",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "runpod": [
+        {
+          "id": "runpod.pods",
+          "name": "Pods",
+          "contextualTitle": "RunPod Pods"
+        },
+        {
+          "id": "runpod.volumes",
+          "name": "Volumes",
+          "contextualTitle": "Network Volumes"
+        },
+        {
+          "id": "runpod.gpuCatalog",
+          "name": "GPUs & Templates",
+          "contextualTitle": "GPUs & Templates"
+        },
+        {
+          "id": "runpod.account",
+          "name": "Account & Config",
+          "contextualTitle": "Account & Config"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "runpod.pods",
+        "contents": "Configure your RunPod API key to inspect running pods, deploy GPU instances, and upload your workspace.\n[Configure RunPod API Key](command:runpod.configureApiKey)\n[Configure SSH Private Key](command:runpod.configureSshKey)",
+        "when": "!runpod.hasApiKey"
+      },
+      {
+        "view": "runpod.pods",
+        "contents": "No RunPod pods found in your account.\n[Create New Pod](command:runpod.createPod)",
+        "when": "runpod.hasApiKey && runpod.noPods"
+      },
+      {
+        "view": "runpod.volumes",
+        "contents": "Configure your RunPod API key to list and manage network volumes.\n[Configure RunPod API Key](command:runpod.configureApiKey)",
+        "when": "!runpod.hasApiKey"
+      },
+      {
+        "view": "runpod.volumes",
+        "contents": "No network volumes found in your account.\n[Create Network Volume](command:runpod.createVolume)",
+        "when": "runpod.hasApiKey && runpod.noVolumes"
+      }
+    ],
+    "commands": [
+      {
+        "command": "runpod.configureApiKey",
+        "title": "Configure API Key",
+        "category": "RunPod",
+        "icon": "$(key)"
+      },
+      {
+        "command": "runpod.clearApiKey",
+        "title": "Remove API Key",
+        "category": "RunPod",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "runpod.configureSshKey",
+        "title": "Configure SSH Private Key",
+        "category": "RunPod",
+        "icon": "$(lock)"
+      },
+      {
+        "command": "runpod.refreshPods",
+        "title": "Refresh",
+        "category": "RunPod",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "runpod.createPod",
+        "title": "Create New Pod",
+        "category": "RunPod",
+        "icon": "$(add)"
+      },
+      {
+        "command": "runpod.createPodFromTemplate",
+        "title": "Deploy Pod with Selection",
+        "category": "RunPod",
+        "icon": "$(rocket)"
+      },
+      {
+        "command": "runpod.setActivePod",
+        "title": "Set as Active Target Pod",
+        "category": "RunPod",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "runpod.stopPod",
+        "title": "Stop Pod",
+        "category": "RunPod",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "runpod.resumePod",
+        "title": "Start / Resume Pod",
+        "category": "RunPod",
+        "icon": "$(debug-start)"
+      },
+      {
+        "command": "runpod.terminatePod",
+        "title": "Terminate Pod",
+        "category": "RunPod",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "runpod.uploadProject",
+        "title": "Upload Open Project to Pod",
+        "category": "RunPod",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "runpod.uploadFolder",
+        "title": "Upload Folder to Pod",
+        "category": "RunPod",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "runpod.uploadFile",
+        "title": "Upload File to Pod",
+        "category": "RunPod",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "runpod.openSshTerminal",
+        "title": "Attach Shell (SSH Terminal)",
+        "category": "RunPod",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "runpod.openRemoteVscode",
+        "title": "Attach VS Code (Remote-SSH)",
+        "category": "RunPod",
+        "icon": "$(remote)"
+      },
+      {
+        "command": "runpod.copySshCommand",
+        "title": "Copy SSH Command",
+        "category": "RunPod",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "runpod.openPortUrl",
+        "title": "Open Endpoint in Browser",
+        "category": "RunPod",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "runpod.selectActivePodQuickPick",
+        "title": "Select Active Target Pod",
+        "category": "RunPod",
+        "icon": "$(server-process)"
+      },
+      {
+        "command": "runpod.createVolume",
+        "title": "Create Network Volume",
+        "category": "RunPod",
+        "icon": "$(add)"
+      },
+      {
+        "command": "runpod.deleteVolume",
+        "title": "Delete Network Volume",
+        "category": "RunPod",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "runpod.attachVolumeToPod",
+        "title": "Attach Volume to Pod",
+        "category": "RunPod",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "runpod.detachVolumeFromPod",
+        "title": "Detach Volume from Pod",
+        "category": "RunPod",
+        "icon": "$(debug-disconnect)"
+      },
+      {
+        "command": "runpod.createPodWithVolume",
+        "title": "Deploy Pod with Volume",
+        "category": "RunPod",
+        "icon": "$(rocket)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "runpod.createPod",
+          "when": "view == runpod.pods",
+          "group": "navigation"
+        },
+        {
+          "command": "runpod.refreshPods",
+          "when": "view == runpod.pods",
+          "group": "navigation"
+        },
+        {
+          "command": "runpod.createVolume",
+          "when": "view == runpod.volumes",
+          "group": "navigation"
+        },
+        {
+          "command": "runpod.refreshPods",
+          "when": "view == runpod.volumes",
+          "group": "navigation"
+        },
+        {
+          "command": "runpod.refreshPods",
+          "when": "view == runpod.gpuCatalog",
+          "group": "navigation"
+        },
+        {
+          "command": "runpod.configureApiKey",
+          "when": "view == runpod.account",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "runpod.uploadProject",
+          "when": "view == runpod.pods && viewItem =~ /^pod-running/",
+          "group": "inline@1"
+        },
+        {
+          "command": "runpod.openSshTerminal",
+          "when": "view == runpod.pods && viewItem =~ /^pod-running/",
+          "group": "inline@2"
+        },
+        {
+          "command": "runpod.openRemoteVscode",
+          "when": "view == runpod.pods && viewItem =~ /^pod-running/",
+          "group": "inline@3"
+        },
+        {
+          "command": "runpod.stopPod",
+          "when": "view == runpod.pods && viewItem =~ /^pod-running/",
+          "group": "inline@4"
+        },
+        {
+          "command": "runpod.resumePod",
+          "when": "view == runpod.pods && viewItem =~ /^pod-stopped/",
+          "group": "inline@1"
+        },
+        {
+          "command": "runpod.setActivePod",
+          "when": "view == runpod.pods && viewItem =~ /^pod-/",
+          "group": "1_pod@1"
+        },
+        {
+          "command": "runpod.uploadProject",
+          "when": "view == runpod.pods && viewItem =~ /^pod-running/",
+          "group": "2_actions@1"
+        },
+        {
+          "command": "runpod.openSshTerminal",
+          "when": "view == runpod.pods && viewItem =~ /^pod-running/",
+          "group": "2_actions@2"
+        },
+        {
+          "command": "runpod.openRemoteVscode",
+          "when": "view == runpod.pods && viewItem =~ /^pod-running/",
+          "group": "2_actions@3"
+        },
+        {
+          "command": "runpod.copySshCommand",
+          "when": "view == runpod.pods && viewItem =~ /^pod-running/",
+          "group": "2_actions@4"
+        },
+        {
+          "command": "runpod.stopPod",
+          "when": "view == runpod.pods && viewItem =~ /^pod-running/",
+          "group": "3_lifecycle@1"
+        },
+        {
+          "command": "runpod.resumePod",
+          "when": "view == runpod.pods && viewItem =~ /^pod-stopped/",
+          "group": "3_lifecycle@1"
+        },
+        {
+          "command": "runpod.terminatePod",
+          "when": "view == runpod.pods && viewItem =~ /^pod-/",
+          "group": "3_lifecycle@2"
+        },
+        {
+          "command": "runpod.openPortUrl",
+          "when": "view == runpod.pods && viewItem == pod-port-http",
+          "group": "inline@1"
+        },
+        {
+          "command": "runpod.createPodFromTemplate",
+          "when": "view == runpod.gpuCatalog && (viewItem == gpu-item || viewItem == template-item)",
+          "group": "inline@1"
+        },
+        {
+          "command": "runpod.attachVolumeToPod",
+          "when": "view == runpod.pods && viewItem == pod-section-volumes-attachable",
+          "group": "inline@1"
+        },
+        {
+          "command": "runpod.attachVolumeToPod",
+          "when": "view == runpod.pods && (viewItem =~ /^pod-(running|stopped|pending).*attachable$/ || viewItem == pod-section-volumes-attachable)",
+          "group": "2_actions@5"
+        },
+        {
+          "command": "runpod.detachVolumeFromPod",
+          "when": "view == runpod.pods && viewItem == pod-volume-mount",
+          "group": "inline@1"
+        },
+        {
+          "command": "runpod.detachVolumeFromPod",
+          "when": "view == runpod.pods && viewItem == pod-volume-mount",
+          "group": "1_volume@1"
+        },
+        {
+          "command": "runpod.attachVolumeToPod",
+          "when": "view == runpod.volumes && viewItem =~ /^volume-(attached|unattached)$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "runpod.attachVolumeToPod",
+          "when": "view == runpod.volumes && viewItem =~ /^volume-(attached|unattached)$/",
+          "group": "1_volume@1"
+        },
+        {
+          "command": "runpod.createPodWithVolume",
+          "when": "view == runpod.volumes && viewItem =~ /^volume-(attached|unattached)$/",
+          "group": "1_volume@2"
+        },
+        {
+          "command": "runpod.detachVolumeFromPod",
+          "when": "view == runpod.volumes && viewItem == volume-attached",
+          "group": "1_volume@3"
+        },
+        {
+          "command": "runpod.deleteVolume",
+          "when": "view == runpod.volumes && viewItem =~ /^volume-(attached|unattached)$/",
+          "group": "2_danger@1"
+        },
+        {
+          "command": "runpod.detachVolumeFromPod",
+          "when": "view == runpod.volumes && viewItem == volume-attached-pod",
+          "group": "inline@1"
+        },
+        {
+          "command": "runpod.detachVolumeFromPod",
+          "when": "view == runpod.volumes && viewItem == volume-attached-pod",
+          "group": "1_volume@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "runpod.uploadFolder",
+          "when": "runpod.hasApiKey && explorerResourceIsFolder",
+          "group": "runpod@1"
+        },
+        {
+          "command": "runpod.uploadFile",
+          "when": "runpod.hasApiKey && !explorerResourceIsFolder",
+          "group": "runpod@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "PodRunner",
+      "properties": {
+        "runpod.sshPrivateKeyPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to your SSH private key used to connect to RunPod pods (defaults to auto-detecting ~/.ssh/id_ed25519 or ~/.ssh/id_rsa)."
+        },
+        "runpod.remoteWorkspaceRoot": {
+          "type": "string",
+          "default": "/workspace",
+          "description": "Base directory inside the pod where projects and files are uploaded."
+        },
+        "runpod.confirmBeforeUpload": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a confirmation alert with the target folder/file name and remote path before uploading."
+        },
+        "runpod.excludePatterns": {
+          "type": "array",
+          "default": [
+            ".git",
+            "node_modules",
+            ".venv",
+            "venv",
+            "__pycache__",
+            ".DS_Store",
+            "*.pyc",
+            "dist",
+            "out",
+            ".pytest_cache"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Glob-like folder/file names excluded when uploading the project to a pod."
+        },
+        "runpod.autoRefreshIntervalSeconds": {
+          "type": "number",
+          "default": 15,
+          "minimum": 0,
+          "description": "Interval in seconds to automatically refresh pods list (0 disables polling)."
+        },
+        "runpod.preferSshProxy": {
+          "type": "boolean",
+          "default": false,
+          "description": "Prefer RunPod's SSH proxy (ssh.runpod.io) over Direct TCP port 22."
+        },
+        "runpod.sshSkipHostKeyChecking": {
+          "type": "boolean",
+          "default": true,
+          "description": "Skip SSH host key confirmation and avoid writing ephemeral RunPod pod keys to ~/.ssh/known_hosts."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "package": "node esbuild.js --production",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/ssh2": "^1.15.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.24.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "ssh2": "^1.16.0"
+  }
+}
